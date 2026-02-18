@@ -3,14 +3,16 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Rocket, TrendingUp, HelpCircle } from 'lucide-react';
+import { LayoutDashboard, Rocket, BarChart3, TrendingUp, HelpCircle, UserCircle } from 'lucide-react';
 import { navClient } from '@/lib/copy';
 
 const menuItems = [
   { href: '/dashboard', label: navClient.home, icon: LayoutDashboard },
   { href: '/dashboard/project', label: navClient.project, icon: Rocket },
+  { href: '/dashboard/monitoring', label: navClient.monitoring, icon: BarChart3 },
   { href: '/dashboard/plan', label: navClient.plan, icon: TrendingUp },
   { href: '/dashboard/support', label: navClient.support, icon: HelpCircle },
+  { href: '/dashboard/account', label: navClient.account, icon: UserCircle },
 ];
 
 export function ClientSidebar() {
@@ -33,7 +35,7 @@ export function ClientSidebar() {
 
       <nav className="space-y-2">
         {menuItems.map((item) => {
-          const isActive = pathname === item.href;
+          const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
           const Icon = item.icon;
           return (
             <Link

@@ -1,16 +1,32 @@
 'use client';
 
 import { useAuth } from '@/contexts/AuthContext';
-import { mockProjects, mockPlans } from '@/lib/mockData';
-import { navClient, clientHome } from '@/lib/copy';
+import { mockProjects, mockPlans, mockClients } from '@/lib/mockData';
+import { navClient, statusLabels } from '@/lib/copy';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Circle, LogOut } from 'lucide-react';
 
+const statusVariant: Record<string, 'success' | 'warning' | 'danger' | 'info' | 'default'> = {
+  en_marcha: 'success',
+  revisando: 'warning',
+  reiniciando: 'info',
+  detenido: 'danger',
+  actualizando: 'info',
+};
+
 export function ClientHeader() {
   const { user, logout } = useAuth();
-  const project = mockProjects[0];
-  const planName = mockPlans.find((p) => p.id === project.plan)?.name ?? project.plan;
+
+  const client = mockClients.find((c) => c.email === user?.email);
+  const clientProjects = client
+    ? mockProjects.filter((p) => client.projects.includes(p.id))
+    : [mockProjects[0]];
+
+  const activeProjects = clientProjects.filter((p) => p.status === 'en_marcha').length;
+  const planName = client
+    ? mockPlans.find((p) => p.id === client.plan)?.name ?? client.plan
+    : '';
 
   return (
     <header className="bg-surface border-b border-border px-8 py-4">
@@ -18,17 +34,21 @@ export function ClientHeader() {
         <div className="flex items-center gap-6">
           <div>
             <h2 className="text-xl font-semibold text-text font-display">
-              {project.name}
+              {client?.name ?? user?.name}
             </h2>
-            <p className="text-sm text-text-secondary mt-1">{project.domain}</p>
+            <p className="text-sm text-text-secondary mt-1">
+              {clientProjects.length} proyecto{clientProjects.length !== 1 ? 's' : ''} · {activeProjects} activo{activeProjects !== 1 ? 's' : ''}
+            </p>
           </div>
           <div className="flex items-center gap-3">
-            <Badge
-              variant={project.status === 'online' ? 'success' : 'warning'}
-              icon={<Circle size={8} fill="currentColor" />}
-            >
-              {project.status === 'online' ? clientHome.statusCard.online : clientHome.statusCard.offline}
-            </Badge>
+            {clientProjects.length === 1 && (
+              <Badge
+                variant={statusVariant[clientProjects[0].status] ?? 'default'}
+                icon={<Circle size={8} fill="currentColor" />}
+              >
+                {statusLabels[clientProjects[0].status]}
+              </Badge>
+            )}
             <Badge variant="gold">{planName}</Badge>
           </div>
         </div>

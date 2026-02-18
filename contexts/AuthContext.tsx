@@ -1,12 +1,13 @@
 'use client';
 
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 
-interface User {
+export interface User {
   email: string;
   type: 'client' | 'admin';
   name?: string;
+  clientId?: string;
 }
 
 interface AuthContextType {
@@ -19,19 +20,16 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<User | null>(() => {
+    if (typeof window !== 'undefined') {
+      const savedUser = localStorage.getItem('user');
+      if (savedUser) return JSON.parse(savedUser);
+    }
+    return null;
+  });
   const router = useRouter();
 
-  useEffect(() => {
-    // Verificar si hay un usuario guardado en localStorage
-    const savedUser = localStorage.getItem('user');
-    if (savedUser) {
-      setUser(JSON.parse(savedUser));
-    }
-  }, []);
-
-  const login = (email: string, password: string): boolean => {
-    // Simulación de login
+  const login = (email: string, _password: string): boolean => {
     let userData: User | null = null;
 
     if (email.includes('@freeagents.co')) {
@@ -45,22 +43,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         email,
         type: 'client',
         name: 'BC Noticias',
+        clientId: '1',
+      };
+    } else if (email === 'admin@clinivet.com.mx') {
+      userData = {
+        email,
+        type: 'client',
+        name: 'Clinivet Salud',
+        clientId: '3',
+      };
+    } else if (email === 'tech@grupoandina.com') {
+      userData = {
+        email,
+        type: 'client',
+        name: 'Grupo Andina',
+        clientId: '5',
       };
     } else {
-      // Usuario cliente genérico
       userData = {
         email,
         type: 'client',
         name: email.split('@')[0],
+        clientId: '1',
       };
     }
 
     setUser(userData);
     localStorage.setItem('user', JSON.stringify(userData));
 
-    // Redirigir según el tipo de usuario
     if (userData.type === 'admin') {
-      router.push('/admin/projects');
+      router.push('/admin');
     } else {
       router.push('/dashboard');
     }

@@ -1,54 +1,80 @@
 'use client';
 
-import { mockPlans } from '@/lib/mockData';
+import { mockPlansClientes, mockPlansFreeagents } from '@/lib/mockData';
 import { admin } from '@/lib/copy';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
-import { Check } from 'lucide-react';
+import { Check, Crown, Zap } from 'lucide-react';
 
 export default function AdminPlansPage() {
   return (
-    <div>
-      <h1 className="text-3xl font-bold text-text mb-8 tracking-tight font-display">
-        {admin.plansTitle}
-      </h1>
+    <div className="space-y-8 animate-fade-in">
+      <h1 className="text-2xl font-bold text-text font-display">{admin.plansTitle}</h1>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {mockPlans.map((plan) => (
-          <Card key={plan.id} className={plan.id === 'leon_corporativo' ? 'ring-2 ring-primary/30' : ''}>
-            <div className="mb-6">
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="text-2xl font-semibold text-text font-display">
-                  {plan.name}
-                </h3>
-              </div>
-              <p className="text-3xl font-bold text-primary mb-2">
-                {plan.price}
-              </p>
-              <Badge variant="gold">{plan.capacity}</Badge>
-            </div>
+      <div>
+        <h2 className="subtitle-style text-xs mb-4">Planes para Empresas</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {mockPlansClientes.map((plan) => {
+            const isFeatured = plan.id === 'leon_corporativo';
+            return (
+              <Card key={plan.id} className={isFeatured ? 'ring-2 ring-primary/30 relative' : ''}>
+                {isFeatured && (
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                    <Badge variant="gold" icon={<Crown size={12} />}>Recomendado</Badge>
+                  </div>
+                )}
+                <div className="space-y-4 pt-2">
+                  <div>
+                    <h3 className="text-lg font-bold text-text font-display">{plan.name}</h3>
+                    <p className="text-xl font-bold text-primary mt-1">{plan.price}</p>
+                  </div>
+                  <Badge variant="default">{plan.capacity}</Badge>
+                  <ul className="space-y-2">
+                    {plan.features.map((f, i) => (
+                      <li key={i} className="flex items-start gap-2 text-sm text-text-muted">
+                        <Check size={14} className="text-success shrink-0 mt-0.5" strokeWidth={2} />
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+      </div>
 
-            <div className="pt-6 border-t border-border">
-              <h4 className="text-sm font-semibold text-primary-subtle mb-3 subtitle-style">
-                Qué incluye
-              </h4>
-              <ul className="space-y-2">
-                {plan.features.map((feature, index) => (
-                  <li key={index} className="flex items-start gap-2">
-                    <Check
-                      size={16}
-                      strokeWidth={1.5}
-                      className="text-success mt-0.5 flex-shrink-0"
-                    />
-                    <span className="text-sm text-text-secondary leading-relaxed">
-                      {feature}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </Card>
-        ))}
+      <div>
+        <h2 className="subtitle-style text-xs mb-4">Planes para Freeagents</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {mockPlansFreeagents.map((plan) => {
+            const isFeatured = plan.id === 'leon_elite';
+            return (
+              <Card key={plan.id} className={isFeatured ? 'ring-2 ring-primary/30 relative' : ''}>
+                {isFeatured && (
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                    <Badge variant="gold" icon={<Zap size={12} />}>Premium</Badge>
+                  </div>
+                )}
+                <div className="space-y-4 pt-2">
+                  <div>
+                    <h3 className="text-lg font-bold text-text font-display">{plan.name}</h3>
+                    <p className="text-xl font-bold text-primary mt-1">{plan.price}</p>
+                  </div>
+                  <Badge variant="default">{plan.capacity}</Badge>
+                  <ul className="space-y-2">
+                    {plan.features.map((f, i) => (
+                      <li key={i} className="flex items-start gap-2 text-sm text-text-muted">
+                        <Check size={14} className="text-success shrink-0 mt-0.5" strokeWidth={2} />
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
